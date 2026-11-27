@@ -619,7 +619,7 @@ extension PeerInfoMembersPaneNode {
         for member in members {
             if member.id == ctx.account.peerId { continue }
             if member.role == .creator || member.role == .admin { continue }
-            ctx.peerChannelMemberCategoriesContextsManager.updateMemberBannedRights(engine: ctx.engine, peerId: self.peerId, memberId: member.id, bannedRights: TelegramChatBannedRights(flags: [.banReadMessages], untilDate: Int32.max)).start(completed: {})
+            let _ = ctx.peerChannelMemberCategoriesContextsManager.updateMemberBannedRights(engine: ctx.engine, peerId: self.peerId, memberId: member.id, bannedRights: TelegramChatBannedRights(flags: [.banReadMessages], untilDate: Int32.max)).start(completed: {})
         }
     }
 }
