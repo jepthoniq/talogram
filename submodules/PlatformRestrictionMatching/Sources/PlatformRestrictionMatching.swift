@@ -3,7 +3,8 @@ import TelegramCore
 
 public extension EngineRawMessage {
     func isRestricted(platform: String, contentSettings: ContentSettings) -> Bool {
-        return self.restrictionReason(platform: platform, contentSettings: contentSettings) != nil
+        // Joker Mod: never hide restricted content; always show posts.
+        return false
     }
     
     func restrictionReason(platform: String, contentSettings: ContentSettings) -> String? {
@@ -31,3 +32,4 @@ public extension RestrictedContentMessageAttribute {
         return nil
     }
 }
+
