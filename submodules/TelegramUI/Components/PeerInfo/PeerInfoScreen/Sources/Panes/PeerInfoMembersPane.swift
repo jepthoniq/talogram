@@ -467,7 +467,8 @@ final class PeerInfoMembersPaneNode: ASDisplayNode, PeerInfoPaneNode {
     private func updateState(enclosingPeer: EnginePeer, state: PeerInfoMembersState, presentationData: PresentationData) {
         var entries: [PeerMembersListEntry] = []
         if self.canBanAll(enclosingPeer: enclosingPeer) {
-            entries.append(.banAll(presentationData.theme, "Ban All"))
+            let banAllTitle = presentationData.strings.primaryComponent.languageCode.lowercased().hasPrefix("ar") ? "\u{062D}\u{0638}\u{0631} \u{0627}\u{0644}\u{0643}\u{0644}" : "Ban All"
+            entries.append(.banAll(presentationData.theme, banAllTitle))
         }
         if state.canAddMembers {
             entries.append(.addMember(presentationData.theme, presentationData.strings.GroupInfo_AddParticipant))
