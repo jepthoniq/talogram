@@ -19,16 +19,7 @@ public extension EngineRawMessage {
 
 public extension RestrictedContentMessageAttribute {
     func platformText(platform: String, contentSettings: ContentSettings) -> String? {
-        for rule in self.rules {
-            if rule.reason == "sensitive" {
-                continue
-            }
-            if rule.appliesTo(platform: platform, contentSettings: contentSettings) {
-                if !contentSettings.ignoreContentRestrictionReasons.contains(rule.reason) {
-                    return rule.text
-                }
-            }
-        }
+        // Joker Mod: never hide restricted content.
         return nil
     }
 }
