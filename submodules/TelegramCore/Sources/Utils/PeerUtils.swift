@@ -15,9 +15,8 @@ public extension RestrictionRule {
 
 extension Array where Element == RestrictionRule {
     func containsSensitiveRule(platform: String, contentSettings: ContentSettings) -> Bool {
-        return self.contains(where: { rule in
-            return rule.reason == "sensitive" && rule.appliesTo(platform: platform, contentSettings: contentSettings)
-        })
+        // Joker Mod: never gate 18+ media behind a sensitive-content screen.
+        return false
     }
 }
 
