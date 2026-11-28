@@ -360,12 +360,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             guard let data else {
                 return nil
             }
-            let sandbox: Bool
-            #if DEBUG
-            sandbox = true
-            #else
-            sandbox = false
-            #endif
+            let sandbox = jokerNotificationSandbox()
             return AuthorizationCodePushNotificationConfiguration(
                 token: hexString(data),
                 isSandbox: sandbox
@@ -1809,12 +1804,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     }
     
     public func updateNotificationTokensRegistration() {
-        let sandbox: Bool
-        #if DEBUG
-        sandbox = true
-        #else
-        sandbox = false
-        #endif
+        let sandbox = jokerNotificationSandbox()
         
         let settings = self.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.inAppNotificationSettings])
         |> map { sharedData -> (allAccounts: Bool, includeMuted: Bool) in
@@ -5394,4 +5384,36 @@ private func useFlatModalCallsPresentation(context: AccountContext) -> Bool {
         return false
     }
     return true
+}
+
+/// Joker Mod: use the *real* APNs environment instead of assuming production in release builds.
+///
+/// Sideloaded builds are re-signed with a development provisioning profile, so APNs hands
+/// out **sandbox** tokens. Reporting `appSandbox = false` / `device_token_environment =
+/// "production"` makes Telegram send every push to the production APNs gateway, where the
+/// sandbox token is rejected: notifications then only show up once the app is opened and
+/// fetches updates by itself.
+///
+/// Reads `aps-environment` from the embedded `embedded.mobileprovision`. Falls back to
+/// `#if DEBUG` when no readable provisioning profile is present (e.g. App Store builds).
+func jokerNotificationSandbox() -> Bool {
+    if let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
+       let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+       let text = String(data: data, encoding: .isoLatin1),
+       let start = text.range(of: "<?xml"),
+       let end = text.range(of: "</plist>", range: start.lowerBound..<text.endIndex),
+       let plistData = String(text[start.lowerBound..<end.upperBound]).data(using: .utf8) {
+        var format = PropertyListSerialization.PropertyListFormat.xml
+        if let parsed = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: &format),
+           let plist = parsed as? [String: Any],
+           let entitlements = plist["Entitlements"] as? [String: Any],
+           let apsEnvironment = entitlements["aps-environment"] as? String {
+            return apsEnvironment == "development"
+        }
+    }
+    #if DEBUG
+    return true
+    #else
+    return false
+    #endif
 }
