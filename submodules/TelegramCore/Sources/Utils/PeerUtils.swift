@@ -38,31 +38,10 @@ public extension Peer {
     }
     
     func restrictionText(platform: String, contentSettings: ContentSettings) -> String? {
-        var restrictionInfo: PeerAccessRestrictionInfo?
-        switch self {
-        case let user as TelegramUser:
-            restrictionInfo = user.restrictionInfo
-        case let channel as TelegramChannel:
-            restrictionInfo = channel.restrictionInfo
-        default:
-            break
-        }
-        
-        if let restrictionInfo = restrictionInfo {
-            for rule in restrictionInfo.rules {
-                if rule.reason == "sensitive" {
-                    continue
-                }
-                if rule.appliesTo(platform: platform, contentSettings: contentSettings) {
-                    if !contentSettings.ignoreContentRestrictionReasons.contains(rule.reason) {
-                        return rule.text
-                    }
-                }
-            }
-            return nil
-        } else {
-            return nil
-        }
+        // Joker Mod: never hide restricted peers (channels/groups/users).
+        // The client used to replace the whole chat history with a restriction
+        // screen. We keep whatever posts the server delivered visible instead.
+        return nil
     }
         
     var addressName: String? {
