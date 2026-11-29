@@ -1266,7 +1266,16 @@ extension StoreMessage {
                     threadId = Int64(quickReplyShortcutId)
                 }
                 
-                let messageText = message
+                var messageText = message
+                // Joker Mod: never show the server's restriction notice as if it were the post itself.
+                if let restrictionReason = restrictionReason {
+                    for reason in restrictionReason {
+                        if !reason.text.isEmpty && messageText == reason.text {
+                            messageText = ""
+                            break
+                        }
+                    }
+                }
                 var medias: [Media] = []
                 
                 var consumableContent: (Bool, Bool)? = nil
@@ -1386,7 +1395,7 @@ extension StoreMessage {
                 }
             
                 var entitiesAttribute: TextEntitiesMessageAttribute?
-                if let entities, !entities.isEmpty {
+                if let entities, !entities.isEmpty, !messageText.isEmpty {
                     let attribute = TextEntitiesMessageAttribute(entities: messageTextEntitiesFromApiEntities(entities))
                     entitiesAttribute = attribute
                     attributes.append(attribute)

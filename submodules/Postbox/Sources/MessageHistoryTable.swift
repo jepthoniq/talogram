@@ -448,7 +448,19 @@ final class MessageHistoryTable: Table {
         var globalTagsInitialized = Set<GlobalMessageTags>()
         for (peerId, peerMessages) in messagesByPeerId {
             var operations: [MessageHistoryIndexOperation] = []
-            let internalPeerMessages = self.internalStoreMessages(peerMessages)
+            var internalPeerMessages = self.internalStoreMessages(peerMessages)
+            // Joker Mod: never let a restriction stub (no text, no media) overwrite a post we already cached.
+            internalPeerMessages = internalPeerMessages.filter { message in
+                guard message.text.isEmpty && message.media.isEmpty else {
+                    return true
+                }
+                if let index = self.messageHistoryIndexTable.getIndex(message.id), let existingMessage = self.getMessage(index) {
+                    if !existingMessage.text.isEmpty || !existingMessage.media.isEmpty {
+                        return false
+                    }
+                }
+                return true
+            }
             for message in internalPeerMessages {
                 if let globallyUniqueId = message.globallyUniqueId {
                     globallyUniqueIdToMessageId[globallyUniqueId] = message.id
@@ -592,6 +604,10 @@ final class MessageHistoryTable: Table {
     }
     
     func updateMessage(_ id: MessageId, message: StoreMessage, operationsByPeerId: inout [PeerId: [MessageHistoryOperation]], updatedMedia: inout [MediaId: Media?], unsentMessageOperations: inout [IntermediateMessageHistoryUnsentOperation], updatedPeerReadStateOperations: inout [PeerId: PeerReadStateSynchronizationOperation?], globalTagsOperations: inout [GlobalMessageHistoryTagsOperation], pendingActionsOperations: inout [PendingMessageActionsOperation], updatedMessageActionsSummaries: inout [PendingMessageActionsSummaryKey: Int32], updatedMessageTagSummaries: inout [MessageHistoryTagsSummaryKey: MessageHistoryTagNamespaceSummary], invalidateMessageTagSummaries: inout [InvalidatedMessageHistoryTagsSummaryEntryOperation], localTagsOperations: inout [IntermediateMessageHistoryLocalTagsOperation], timestampBasedMessageAttributesOperations: inout [TimestampBasedMessageAttributesOperation]) {
+        // Joker Mod: never overwrite cached content with a restriction stub.
+        if message.text.isEmpty && message.media.isEmpty, let previousIndex = self.messageHistoryIndexTable.getIndex(id), let previousMessage = self.getMessage(previousIndex), (!previousMessage.text.isEmpty || !previousMessage.media.isEmpty) {
+            return
+        }
         var operations: [MessageHistoryIndexOperation] = []
         self.messageHistoryIndexTable.updateMessage(id, message: self.internalStoreMessages([message]).first!, operations: &operations)
         self.processIndexOperations(id.peerId, operations: operations, processedOperationsByPeerId: &operationsByPeerId, updatedMedia: &updatedMedia, unsentMessageOperations: &unsentMessageOperations, updatedPeerReadStateOperations: &updatedPeerReadStateOperations, globalTagsOperations: &globalTagsOperations, pendingActionsOperations: &pendingActionsOperations, updatedMessageActionsSummaries: &updatedMessageActionsSummaries, updatedMessageTagSummaries: &updatedMessageTagSummaries, invalidateMessageTagSummaries: &invalidateMessageTagSummaries, localTagsOperations: &localTagsOperations, timestampBasedMessageAttributesOperations: &timestampBasedMessageAttributesOperations)

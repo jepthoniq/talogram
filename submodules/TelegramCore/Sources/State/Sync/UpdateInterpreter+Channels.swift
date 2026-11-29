@@ -84,9 +84,13 @@ extension UpdateInterpreter {
                             updatedState.addPreCachedStory(id: id, story: story)
                         }
                     }
-                    var attributes = message.attributes
-                    attributes.append(ChannelMessageStateVersionAttribute(pts: pts))
-                    updatedState.editMessage(messageId, message: message.withUpdatedAttributes(attributes))
+                    // Joker Mod: a restriction edit must never erase posts that are already cached locally.
+                    let isRestrictionStub = apiMessage.restrictionReason != nil && message.text.isEmpty && message.media.isEmpty
+                    if !isRestrictionStub {
+                        var attributes = message.attributes
+                        attributes.append(ChannelMessageStateVersionAttribute(pts: pts))
+                        updatedState.editMessage(messageId, message: message.withUpdatedAttributes(attributes))
+                    }
                     updatedState.updateChannelState(peerId, pts: pts)
                 } else {
                     if channelRecovery.markGap(peerId) {

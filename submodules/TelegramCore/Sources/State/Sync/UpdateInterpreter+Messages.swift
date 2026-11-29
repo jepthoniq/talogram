@@ -45,7 +45,11 @@ extension UpdateInterpreter {
                     updatedState.addPreCachedStory(id: id, story: story)
                 }
             }
-            updatedState.editMessage(messageId, message: message)
+            // Joker Mod: a restriction edit must never erase posts that are already cached locally.
+            let isRestrictionStub = apiMessage.restrictionReason != nil && message.text.isEmpty && message.media.isEmpty
+            if !isRestrictionStub {
+                updatedState.editMessage(messageId, message: message)
+            }
             for media in message.media {
                 if let media = media as? TelegramMediaAction {
                     if case .historyCleared = media.action {
