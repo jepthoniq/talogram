@@ -1438,9 +1438,8 @@ extension StoreMessage {
                     }
                 }
                 
-                if let restrictionReason = restrictionReason {
-                    attributes.append(RestrictedContentMessageAttribute(rules: restrictionReason.map(RestrictionRule.init(apiReason:))))
-                }
+                // Joker Mod: never attach restriction rules, so no UI path can hide or replace restricted posts.
+                _ = restrictionReason
             
                 if let messageEffectId {
                     attributes.append(EffectMessageAttribute(id: messageEffectId))
