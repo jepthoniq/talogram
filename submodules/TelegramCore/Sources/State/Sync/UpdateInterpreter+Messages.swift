@@ -46,7 +46,7 @@ extension UpdateInterpreter {
                 }
             }
             // Joker Mod: a restriction edit must never erase posts that are already cached locally.
-            let isRestrictionStub = apiMessage.restrictionReason != nil && message.text.isEmpty && message.media.isEmpty
+            let isRestrictionStub = !(apiMessageRestrictionReasons(apiMessage) ?? []).isEmpty && message.text.isEmpty && message.media.isEmpty
             if !isRestrictionStub {
                 updatedState.editMessage(messageId, message: message)
             }

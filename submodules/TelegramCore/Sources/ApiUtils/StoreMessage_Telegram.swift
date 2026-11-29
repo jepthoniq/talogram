@@ -1269,11 +1269,9 @@ extension StoreMessage {
                 var messageText = message
                 // Joker Mod: never show the server's restriction notice as if it were the post itself.
                 if let restrictionReason = restrictionReason {
-                    for reason in restrictionReason {
-                        if !reason.text.isEmpty && messageText == reason.text {
-                            messageText = ""
-                            break
-                        }
+                    let rules = restrictionReason.map(RestrictionRule.init(apiReason:))
+                    if rules.contains(where: { !$0.text.isEmpty && messageText == $0.text }) {
+                        messageText = ""
                     }
                 }
                 var medias: [Media] = []
@@ -1685,5 +1683,15 @@ extension StoreMessage {
                 
                 self.init(id: MessageId(peerId: peerId, namespace: namespace, id: id), customStableId: nil, globallyUniqueId: nil, groupingKey: nil, threadId: threadId, timestamp: date, flags: storeFlags, tags: tags, globalTags: globalTags, localTags: [], forwardInfo: nil, authorId: authorId, text: "", attributes: attributes, media: media)
             }
+    }
+}
+
+// Joker Mod: restriction info from a raw API message (Api.Message wraps a `message` payload that carries it).
+func apiMessageRestrictionReasons(_ apiMessage: Api.Message) -> [RestrictionRule]? {
+    switch apiMessage {
+    case let .message(messageData):
+        return messageData.restrictionReason?.map(RestrictionRule.init(apiReason:))
+    default:
+        return nil
     }
 }
