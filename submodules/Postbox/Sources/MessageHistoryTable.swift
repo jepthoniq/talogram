@@ -463,7 +463,7 @@ final class MessageHistoryTable: Table {
                 }
                 return true
             }
-            var internalPeerMessages = self.internalStoreMessages(filteredPeerMessages)
+            let internalPeerMessages = self.internalStoreMessages(filteredPeerMessages)
             for message in internalPeerMessages {
                 if let globallyUniqueId = message.globallyUniqueId {
                     globallyUniqueIdToMessageId[globallyUniqueId] = message.id
